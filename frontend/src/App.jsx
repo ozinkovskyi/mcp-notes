@@ -1,67 +1,131 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-
-const API_URL = 'http://localhost:3001';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getNotes, queryLLM, healthCheck } from './api';
+import NotesList from './components/NotesList';
+import QueryBox from './components/QueryBox';
+import ResponseView from './components/ResponseView';
 
 function App() {
-  const [backendStatus, setBackendStatus] = useState('checking...');
-  const [testMessage, setTestMessage] = useState('');
+  const [selectedNote, setSelectedNote] = useState(null);
+  const [queryResponse, setQueryResponse] = useState(null);
+  const [isQuerying, setIsQuerying] = useState(false);
+  const [queryError, setQueryError] = useState(null);
 
-  useEffect(() => {
-    // Test backend connection
-    axios.get(`${API_URL}/health`)
-      .then(response => {
-        setBackendStatus('✅ Connected');
-      })
-      .catch(error => {
-        setBackendStatus('❌ Not connected');
-        console.error('Backend connection error:', error);
-      });
-  }, []);
+  // Health check
+  const { data: health } = useQuery({
+    queryKey: ['health'],
+    queryFn: healthCheck,
+    refetchInterval: 30000, // Check every 30 seconds
+  });
 
-  const handleTest = async () => {
+  // Fetch notes
+  const { data: notes = [], isLoading: notesLoading, error: notesError } = useQuery({
+    queryKey: ['notes'],
+    queryFn: getNotes,
+    refetchInterval: 10000, // Refresh every 10 seconds
+  });
+
+  const handleQuery = async (question) => {
+    setIsQuerying(true);
+    setQueryError(null);
+    setQueryResponse(null);
+
     try {
-      const response = await axios.get(`${API_URL}/api/test`);
-      setTestMessage(response.data.message);
+      const response = await queryLLM(question);
+      setQueryResponse(response);
     } catch (error) {
-      setTestMessage('Error: Could not connect to backend');
-      console.error('Test error:', error);
+      console.error('Query error:', error);
+      setQueryError(error.response?.data?.error || error.response?.data?.message || error.message || 'Failed to process query');
+    } finally {
+      setIsQuerying(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-          MCP Notes Analyzer
-        </h1>
-        
-        <div className="space-y-4">
-          <div className="p-4 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-600 mb-1">Backend Status:</p>
-            <p className="text-lg font-semibold">{backendStatus}</p>
-          </div>
-
-          <button
-            onClick={handleTest}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-          >
-            Test Backend API
-          </button>
-
-          {testMessage && (
-            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-green-800">{testMessage}</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">MCP Notes Analyzer</h1>
+              <p className="text-sm text-gray-500 mt-1">AI-powered analysis of your notes</p>
             </div>
-          )}
-
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-500 text-center">
-              Phase 1: Project Setup ✅
-            </p>
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${health ? 'bg-green-500' : 'bg-red-500'}`}></div>
+              <span className="text-xs text-gray-600">
+                {health ? 'Connected' : 'Disconnected'}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column: Notes List */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-4">
+              {notesLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
+                </div>
+              ) : notesError ? (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-800">Failed to load notes</p>
+                  <p className="text-xs text-red-600 mt-1">{notesError.message}</p>
+                </div>
+              ) : (
+                <NotesList
+                  notes={notes}
+                  onNoteSelect={setSelectedNote}
+                  selectedNote={selectedNote}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Query and Response */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Query Box */}
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <QueryBox onQuery={handleQuery} isLoading={isQuerying} />
+            </div>
+
+            {/* Response View */}
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <ResponseView
+                response={queryResponse}
+                isLoading={isQuerying}
+                error={queryError}
+              />
+            </div>
+
+            {/* Selected Note Preview */}
+            {selectedNote && (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-gray-800">{selectedNote.name}</h2>
+                  <button
+                    onClick={() => setSelectedNote(null)}
+                    className="text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="prose prose-sm max-w-none">
+                  <pre className="whitespace-pre-wrap text-sm text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-200 overflow-x-auto">
+                    {selectedNote.content}
+                  </pre>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
