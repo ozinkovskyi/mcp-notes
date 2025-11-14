@@ -1,0 +1,22 @@
+Meeting Notes - Team Sync
+Date: 2024-12-15
+Attendees: John, Sarah, Mike
+
+## Agenda
+1. Project status update
+2. Q4 goals review
+3. Resource allocation
+
+## Discussion Points
+- Backend API is working well
+- Frontend needs performance optimization
+- Need to decide on LLM provider strategy
+
+## Action Items
+- Sarah: Review security documentation
+- Mike: Test lazy loading edge cases
+- John: Prepare demo for stakeholders
+
+## Next Meeting
+Scheduled for next Monday at 2 PM.
+

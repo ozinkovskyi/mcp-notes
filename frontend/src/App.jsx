@@ -18,12 +18,15 @@ function App() {
     refetchInterval: 30000, // Check every 30 seconds
   });
 
-  // Fetch notes
-  const { data: notes = [], isLoading: notesLoading, error: notesError } = useQuery({
-    queryKey: ['notes'],
-    queryFn: getNotes,
-    refetchInterval: 10000, // Refresh every 10 seconds
+  // Fetch initial notes count (for header display)
+  const { data: notesData, isLoading: notesLoading, error: notesError } = useQuery({
+    queryKey: ['notes-count'],
+    queryFn: () => getNotes(1, 0), // Just get count
+    refetchInterval: 30000, // Refresh every 30 seconds
   });
+  
+  const totalCount = notesData?.totalCount || 0;
+  const notesSource = notesData?.source || 'unknown';
 
   const handleQuery = async (question) => {
     setIsQuerying(true);
@@ -49,7 +52,19 @@ function App() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">MCP Notes Analyzer</h1>
-              <p className="text-sm text-gray-500 mt-1">AI-powered analysis of your notes</p>
+              <div className="flex items-center gap-3 mt-1">
+                <p className="text-sm text-gray-500">AI-powered analysis of your notes</p>
+                {!notesLoading && totalCount > 0 && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {totalCount} {totalCount === 1 ? 'note' : 'notes'}
+                  </span>
+                )}
+                {notesLoading && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                    Loading...
+                  </span>
+                )}
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <div className={`w-2 h-2 rounded-full ${health ? 'bg-green-500' : 'bg-red-500'}`}></div>
@@ -78,9 +93,9 @@ function App() {
                 </div>
               ) : (
                 <NotesList
-                  notes={notes}
                   onNoteSelect={setSelectedNote}
                   selectedNote={selectedNote}
+                  totalCount={totalCount}
                 />
               )}
             </div>

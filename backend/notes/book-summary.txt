@@ -1,0 +1,22 @@
+Book Summary: "The Pragmatic Programmer"
+
+## Key Concepts
+- DRY Principle: Don't Repeat Yourself
+- Orthogonality: Keep components independent
+- Tracer Bullets: Build working prototypes quickly
+- Broken Windows: Fix problems immediately
+
+## Important Quotes
+"Program close to the problem domain"
+"Test your software, or your users will test it for you"
+"Invest in your knowledge portfolio"
+
+## Takeaways
+- Always be learning new technologies
+- Write code that's easy to understand
+- Automate repetitive tasks
+- Think about the big picture
+
+## Rating
+5/5 - Essential reading for any developer
+

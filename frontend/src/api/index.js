@@ -10,12 +10,23 @@ const api = axios.create({
 });
 
 /**
- * Get all notes
- * @returns {Promise<Array>} List of notes
+ * Get notes with pagination
+ * @param {number} limit - Number of notes to fetch (default: 50)
+ * @param {number} offset - Number of notes to skip (default: 0)
+ * @returns {Promise<{notes: Array, totalCount: number, source: string, hasMore: boolean, limit: number, offset: number}>} Notes data
  */
-export async function getNotes() {
-  const response = await api.get('/api/notes');
-  return response.data.notes || [];
+export async function getNotes(limit = 50, offset = 0) {
+  const response = await api.get('/api/notes', {
+    params: { limit, offset },
+  });
+  return {
+    notes: response.data.notes || [],
+    totalCount: response.data.totalCount || response.data.count || 0,
+    source: response.data.source || 'unknown',
+    hasMore: response.data.hasMore || false,
+    limit: response.data.limit || limit,
+    offset: response.data.offset || offset,
+  };
 }
 
 /**
