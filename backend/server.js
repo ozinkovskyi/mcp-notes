@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { listMacOSNotes, getMacOSNoteContent, searchMacOSNotes, checkNotesAccess } from './mcp/modules/macos-notes.js';
 import { listNotes as listLocalNotes, getNoteContent as getLocalNoteContent, searchNotes as searchLocalNotes } from './mcp/modules/local-notes.js';
 import { askLLM, getLLMConfig } from './llm.js';
+import searchRouter from './routes/search.js';
 
 // Use macOS Notes by default, fallback to local notes if unavailable
 const USE_MACOS_NOTES = process.env.USE_MACOS_NOTES === 'true'; // Default to false - use local notes
@@ -146,47 +147,7 @@ app.get('/api/notes/:name', async (req, res) => {
 });
 
 // Search notes
-app.get('/api/notes/search/:query', async (req, res) => {
-  try {
-    const { query } = req.params;
-    if (!query || query.trim().length === 0) {
-      return res.status(400).json({ error: 'Search query is required' });
-    }
-    
-    let results = [];
-    let source = 'local';
-    
-    if (USE_MACOS_NOTES) {
-      try {
-        const hasAccess = await checkNotesAccess();
-        if (hasAccess) {
-          const macosResults = await searchMacOSNotes(query);
-          results = macosResults.map(result => ({
-            name: result.name,
-            id: result.id,
-            matches: [{ line: 1, text: result.name }], // Simplified for macOS Notes
-            matchCount: 1,
-          }));
-          source = 'macos';
-        } else {
-          throw new Error('macOS Notes database not accessible');
-        }
-      } catch (error) {
-        console.warn('Failed to search macOS Notes, falling back to local notes:', error.message);
-        results = await searchLocalNotes(query);
-        source = 'local';
-      }
-    } else {
-      results = await searchLocalNotes(query);
-      source = 'local';
-    }
-    
-    res.json({ query, results, count: results.length, source });
-  } catch (error) {
-    console.error('Error searching notes:', error);
-    res.status(500).json({ error: 'Failed to search notes', message: error.message });
-  }
-});
+app.use('/api/notes/search', searchRouter);
 
 // Query LLM about notes
 app.post('/api/query', async (req, res) => {
