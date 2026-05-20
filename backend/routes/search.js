@@ -5,9 +5,9 @@ import { searchNotes as searchLocalNotes } from '../mcp/modules/local-notes.js';
 const USE_MACOS_NOTES = process.env.USE_MACOS_NOTES === 'true';
 const router = Router();
 
-router.get('/:query', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const { query } = req.params;
+    const { q: query } = req.query;
     if (!query || query.trim().length === 0) {
       return res.status(400).json({ error: 'Search query is required' });
     }

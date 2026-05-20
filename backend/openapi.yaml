@@ -6,13 +6,13 @@ info:
 servers:
   - url: http://localhost:3001
 paths:
-  /api/notes/search/{query}:
+  /api/notes/search:
     get:
       summary: Search notes
       operationId: searchNotes
       parameters:
-        - in: path
-          name: query
+        - in: query
+          name: q
           required: true
           schema:
             type: string
