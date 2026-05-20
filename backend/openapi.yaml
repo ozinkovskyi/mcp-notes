@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: mcp-notes API
+  version: 0.1.0
+  description: Notes analyzer backend.
+servers:
+  - url: http://localhost:3001
+paths:
+  /api/notes/search/{query}:
+    get:
+      summary: Search notes
+      operationId: searchNotes
+      parameters:
+        - in: path
+          name: query
+          required: true
+          schema:
+            type: string
+          description: Search term
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+                  source:
+                    type: string
+                    enum: [local, macos]
+        '400':
+          description: Search query is required
