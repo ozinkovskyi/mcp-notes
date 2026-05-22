@@ -38,3 +38,47 @@ paths:
                     enum: [local, macos]
         '400':
           description: Search query is required
+  /api/notes/recent:
+    get:
+      summary: Most recently modified notes, newest first
+      description: |
+        Returns the N most recently modified notes, ordered newest
+        first by `modified` timestamp. Useful for "what did I work
+        on lately?" surfaces without paging the full /api/notes
+        catalog. Optional `limit` caps the result set (default 10,
+        max 100). Falls back from macOS Notes to local notes when
+        macOS access is unavailable, surfacing the actual source in
+        the response.
+      operationId: listRecentNotes
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Max number of recent notes to return (1-100).
+      responses:
+        '200':
+          description: Recent notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notes, count, limit, source]
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+                  limit:
+                    type: integer
+                  source:
+                    type: string
+                    enum: [local, macos]
+        '400':
+          description: Invalid `limit` (must be an integer between 1 and 100)

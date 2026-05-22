@@ -5,6 +5,7 @@ import { listMacOSNotes, getMacOSNoteContent, searchMacOSNotes, checkNotesAccess
 import { listNotes as listLocalNotes, getNoteContent as getLocalNoteContent, searchNotes as searchLocalNotes } from './mcp/modules/local-notes.js';
 import { askLLM, getLLMConfig } from './llm.js';
 import searchRouter from './routes/search.js';
+import recentRouter from './routes/recent.js';
 
 // Use macOS Notes by default, fallback to local notes if unavailable
 const USE_MACOS_NOTES = process.env.USE_MACOS_NOTES === 'true'; // Default to false - use local notes
@@ -148,6 +149,7 @@ app.get('/api/notes/:name', async (req, res) => {
 
 // Search notes
 app.use('/api/notes/search', searchRouter);
+app.use('/api/notes/recent', recentRouter);
 
 // Query LLM about notes
 app.post('/api/query', async (req, res) => {
