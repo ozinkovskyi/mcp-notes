@@ -7,6 +7,7 @@ import { askLLM, getLLMConfig } from './llm.js';
 import searchRouter from './routes/search.js';
 import recentRouter from './routes/recent.js';
 import oldestRouter from './routes/oldest.js';
+import statsRouter from './routes/stats.js';
 
 // Use macOS Notes by default, fallback to local notes if unavailable
 const USE_MACOS_NOTES = process.env.USE_MACOS_NOTES === 'true'; // Default to false - use local notes
@@ -152,6 +153,7 @@ app.get('/api/notes/:name', async (req, res) => {
 app.use('/api/notes/search', searchRouter);
 app.use('/api/notes/recent', recentRouter);
 app.use('/api/notes/oldest', oldestRouter);
+app.use('/api/notes/stats', statsRouter);
 
 // Query LLM about notes
 app.post('/api/query', async (req, res) => {

@@ -82,6 +82,41 @@ paths:
                     enum: [local, macos]
         '400':
           description: Invalid `limit` (must be an integer between 1 and 100)
+  /api/notes/stats:
+    get:
+      summary: Aggregate metrics across the notes catalog
+      description: |
+        Returns a single-shot snapshot of the catalog: total count,
+        source backend, most-recent `modified` timestamp, and total
+        file bytes (local source only). Designed for header chips,
+        dashboard counters, and "as of …" freshness labels — cheap
+        enough to poll. Falls back from macOS Notes to local notes
+        when macOS access is unavailable, surfacing the actual
+        source in the response.
+      operationId: getNotesStats
+      responses:
+        '200':
+          description: Notes catalog snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, source, lastModified, totalBytes]
+                properties:
+                  total:
+                    type: integer
+                    minimum: 0
+                  source:
+                    type: string
+                    enum: [local, macos]
+                  lastModified:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  totalBytes:
+                    type: integer
+                    nullable: true
+                    description: Sum of file sizes (local source only; null on macOS)
   /api/notes/oldest:
     get:
       summary: Least recently modified notes, oldest first
