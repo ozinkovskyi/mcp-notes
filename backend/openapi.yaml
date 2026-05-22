@@ -82,3 +82,48 @@ paths:
                     enum: [local, macos]
         '400':
           description: Invalid `limit` (must be an integer between 1 and 100)
+  /api/notes/oldest:
+    get:
+      summary: Least recently modified notes, oldest first
+      description: |
+        Returns the N least recently modified notes, ordered oldest
+        first by `modified` timestamp. Symmetric mirror of
+        `/api/notes/recent` — useful for surfacing "this note has
+        been sitting untouched for ages" review prompts and weekly
+        cleanup nudges. Optional `limit` caps the result set (default
+        10, max 100). Falls back from macOS Notes to local notes when
+        macOS access is unavailable, surfacing the actual source in
+        the response.
+      operationId: listOldestNotes
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Max number of oldest notes to return (1-100).
+      responses:
+        '200':
+          description: Oldest notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notes, count, limit, source]
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                  count:
+                    type: integer
+                  limit:
+                    type: integer
+                  source:
+                    type: string
+                    enum: [local, macos]
+        '400':
+          description: Invalid `limit` (must be an integer between 1 and 100)
