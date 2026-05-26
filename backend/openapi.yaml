@@ -82,6 +82,37 @@ paths:
                     enum: [local, macos]
         '400':
           description: Invalid `limit` (must be an integer between 1 and 100)
+  /api/notes/random:
+    get:
+      summary: A single uniformly-random note from the catalog
+      description: |
+        Returns one note picked uniformly at random from the active
+        catalog. Useful for "surprise me" UI surfaces and as a cheap
+        smoke test that the catalog is readable end-to-end without
+        paging the full `/api/notes` list. Falls back from macOS Notes
+        to local notes when macOS access is unavailable, surfacing the
+        actual source in the response.
+      operationId: getRandomNote
+      responses:
+        '200':
+          description: A single random note
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [note, source, total]
+                properties:
+                  note:
+                    type: object
+                  source:
+                    type: string
+                    enum: [local, macos]
+                  total:
+                    type: integer
+                    minimum: 1
+                    description: Total catalog size the note was drawn from
+        '404':
+          description: Catalog is empty
   /api/notes/stats:
     get:
       summary: Aggregate metrics across the notes catalog
